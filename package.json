@@ -1,0 +1,28 @@
+{
+  "name": "pocket-deck-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Analyse et notation objective de decks Pokémon TCG Pocket (consistance, vitesse, énergie, résilience).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "fetch-cards": "node scripts/fetch-cards.mjs",
+    "sync-decks": "node scripts/sync-decks.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^7.18.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "^5.0.0"
+  }
+}
