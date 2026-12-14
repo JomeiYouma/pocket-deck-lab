@@ -128,20 +128,20 @@ function normalize(raw, evolveFrom) {
 const EVOLVE_RX = /Evolves from\s*<a[^>]*>\s*([^<]+?)\s*<\/a>/i;
 
 async function main() {
-  console.log('Énumération des cartes…');
+  console.log('Listing cards…');
   const list = await getJSON(`${BASE}/api/dm/search?q=%20&lang=en`);
   // One representative print per unique gameplay card (data_id).
   const byId = new Map();
   for (const row of list) if (!byId.has(row.id)) byId.set(row.id, row);
   const refs = [...byId.values()];
-  console.log(`${list.length} impressions → ${refs.length} cartes uniques.`);
+  console.log(`${list.length} prints → ${refs.length} unique cards.`);
 
-  console.log('Récupération des fiches…');
+  console.log('Fetching card details…');
   const raws = (
     await pool(
       refs,
       (ref) => getJSON(`${BASE}/api/dm/card?set=${encodeURIComponent(ref.set)}&number=${ref.number}&lang=en`),
-      'fiche',
+      'card',
     )
   ).filter(Boolean);
 
@@ -152,7 +152,7 @@ async function main() {
     const bn = r.name.replace(/\s+ex$/i, '').trim();
     if (!nonBasic.has(bn)) nonBasic.set(bn, r);
   }
-  console.log(`Récupération des pré-évolutions (${nonBasic.size} familles)…`);
+  console.log(`Fetching pre-evolutions (${nonBasic.size} families)…`);
   const evoPairs = await pool(
     [...nonBasic.values()],
     async (r) => {
@@ -160,11 +160,11 @@ async function main() {
       const m = html.match(EVOLVE_RX);
       return [r.name.replace(/\s+ex$/i, '').trim(), m ? m[1].trim() : null];
     },
-    'évolution',
+    'evolution',
   );
   const evolveFromByName = new Map(evoPairs.filter(Boolean));
 
-  // Normalize the fetched fiche once per gameplay card...
+  // Normalize the fetched card details once per gameplay card...
   const normByDataId = new Map();
   for (const r of raws) {
     normByDataId.set(r.data_id, normalize(r, evolveFromByName.get(r.name.replace(/\s+ex$/i, '').trim())));
@@ -199,8 +199,8 @@ async function main() {
   await writeFile(resolve(ROOT, 'src/data/pocket-cards.json'), JSON.stringify(cards));
   await writeFile(resolve(ROOT, 'src/data/evolutions.json'), JSON.stringify(evo));
   const pk = cards.filter((c) => c.category === 'Pokemon').length;
-  console.log(`écrit ${cards.length} cartes (${pk} Pokémon / ${cards.length - pk} Dresseur)`);
-  console.log(`écrit ${Object.keys(evo).length} entrées d'évolution`);
+  console.log(`wrote ${cards.length} cards (${pk} Pokémon / ${cards.length - pk} Trainer)`);
+  console.log(`wrote ${Object.keys(evo).length} evolution entries`);
 }
 
 main().catch((e) => {

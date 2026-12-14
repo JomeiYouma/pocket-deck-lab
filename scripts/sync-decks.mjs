@@ -11,9 +11,9 @@ const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/metaDe
 
 const decks = await scrapeMeta(limit);
 if (decks.length === 0) {
-  console.error('Aucun deck récupéré — le HTML de Limitless a probablement changé.');
+  console.error('No deck fetched: the Limitless HTML has probably changed.');
   process.exit(1);
 }
 await writeFile(OUT, JSON.stringify(decks, null, 2) + '\n');
-console.log(`écrit ${decks.length} decks méta → ${OUT}`);
+console.log(`wrote ${decks.length} meta decks → ${OUT}`);
 for (const d of decks) console.log(`  ${d.share ?? '?'}%  ${d.name}`);
